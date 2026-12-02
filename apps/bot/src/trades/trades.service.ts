@@ -1,5 +1,7 @@
 import {
   BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -1182,6 +1184,14 @@ export class TradesService {
           ) {
             return reject(
               new BadRequestException('Trade offer token is invalid'),
+            );
+          } else if (err.message === 'HTTP error 429') {
+            // A rate limit, not a server error: callers retry 429s differently
+            return reject(
+              new HttpException(
+                'Steam returned ' + err.message,
+                HttpStatus.TOO_MANY_REQUESTS,
+              ),
             );
           }
 
