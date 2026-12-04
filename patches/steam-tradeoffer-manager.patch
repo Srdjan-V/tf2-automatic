@@ -2,7 +2,7 @@ diff --git a/lib/classes/TradeOffer.js b/lib/classes/TradeOffer.js
 index 017e37785c6551fe151e0b6101354af6dc6e9b82..4995633e447da26ef27c6775f219a27afa233116 100644
 --- a/lib/classes/TradeOffer.js
 +++ b/lib/classes/TradeOffer.js
-@@ -824,7 +824,12 @@ TradeOffer.prototype.getUserDetails = function(callback) {
+@@ -824,7 +824,23 @@ TradeOffer.prototype.getUserDetails = function(callback) {
  		}
  	}
  
@@ -10,7 +10,18 @@ index 017e37785c6551fe151e0b6101354af6dc6e9b82..4995633e447da26ef27c6775f219a27a
 +	this.manager._community.httpRequestGet({
 +		"uri": url,
 +		"headers": {
-+			"Referer": url
++			"Referer": url,
++			"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
++			"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
++			"Accept-Language": "en-US,en;q=0.9",
++			"sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Chromium\";v=\"159\", \"Not_A Brand\";v=\"24\"",
++			"sec-ch-ua-mobile": "?0",
++			"sec-ch-ua-platform": "\"Windows\"",
++			"sec-fetch-dest": "document",
++			"sec-fetch-mode": "navigate",
++			"sec-fetch-site": "same-origin",
++			"sec-fetch-user": "?1",
++			"upgrade-insecure-requests": "1"
 +		}
 +	}, (err, response, body) => {
  		if (err || response.statusCode != 200) {
