@@ -1,1 +1,3 @@
 * text eol=lf
+# steamcommunity ships CRLF files, so this patch carries CRLF lines; eol=lf would break it.
+patches/steamcommunity.patch -text

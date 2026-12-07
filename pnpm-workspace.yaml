@@ -17,5 +17,6 @@ patchedDependencies:
   "kvparser@1.0.2": "patches/kvparser@1.0.2.patch"
   '@types/steamcommunity': patches/@types__steamcommunity.patch
   steam-tradeoffer-manager: patches/steam-tradeoffer-manager.patch
+  steamcommunity: patches/steamcommunity.patch
 minimumReleaseAgeExclude:
   - prettier@3.9.1

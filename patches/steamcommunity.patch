@@ -1,0 +1,19 @@
+diff --git a/index.js b/index.js
+index 77a5ceb..7ff89ce 100644
+--- a/index.js
++++ b/index.js
+@@ -278,7 +278,13 @@ SteamCommunity.prototype.getNotifications = function(callback) {
+ 
+ SteamCommunity.prototype.resetItemNotifications = function(callback) {
+ 	var self = this;
+-	this.httpRequestGet("https://steamcommunity.com/my/inventory", function(err, response, body) {
++	// Without an HTML Accept header, Steam answers 429 when /my/inventory redirects through /market/eligibilitycheck/.
++	this.httpRequestGet({
++		"uri": "https://steamcommunity.com/my/inventory",
++		"headers": {
++			"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8"
++		}
++	}, function(err, response, body) {
+ 		if(!callback) {
+ 			return;
+ 		}
