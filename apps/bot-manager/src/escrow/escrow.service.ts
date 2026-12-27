@@ -73,6 +73,7 @@ export class EscrowService implements OnModuleDestroy {
 
     const options: EnqueueOptions = {
       bot: dto.bot ? dto.bot.getSteamID64() : undefined,
+      retry: dto.retry,
     };
 
     return this.queueManager.addJob(

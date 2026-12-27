@@ -27,6 +27,8 @@ The second, and much simpler approach, is to fetch the inventory using a single 
 
 The fetch method looks for the inventory in the cache and returns it if available. If not, it adds it to the queue, waits for it to be loaded, and then returns it.
 
+The request is a `POST`. All options, such as `useCache` and `retry`, are in the body. The escrow fetch works the same way.
+
 ### Exchange details
 
 When the state of a trade becomes accepted, the offer is added to an internal queue to get the exchange details. The exchange details contains the items exchanged and their new assetids.

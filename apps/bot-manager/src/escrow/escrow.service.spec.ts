@@ -76,6 +76,22 @@ describe('EscrowService', () => {
     expect(queueManager.addJob).toHaveBeenCalledTimes(1);
   });
 
+  it('passes the retry options to the job', async () => {
+    queueManager.addJob.mockImplementation(async () => {
+      seed(success);
+      return { id: 'job' };
+    });
+
+    await service.getEscrow(steamid, { retry: { maxTime: 10000 } });
+
+    expect(queueManager.addJob).toHaveBeenCalledWith(
+      expect.anything(),
+      'load',
+      expect.anything(),
+      expect.objectContaining({ retry: { maxTime: 10000 } }),
+    );
+  });
+
   it('rethrows a cached error when no token is supplied', async () => {
     seed({ error });
 

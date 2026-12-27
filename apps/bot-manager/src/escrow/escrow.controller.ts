@@ -3,9 +3,10 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Post,
-  Query,
   ValidationPipe,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -56,7 +57,8 @@ export class EscrowController {
       .then((deleted) => ({ deleted }));
   }
 
-  @Get(ESCROW_FETCH_PATH)
+  @Post(ESCROW_FETCH_PATH)
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Fetch escrow',
     description: 'Fetch the escrow days for a specific Steam account.',
@@ -68,14 +70,14 @@ export class EscrowController {
   })
   fetchEscrow(
     @Param('steamid', ParseSteamIDPipe) steamid: SteamID,
-    @Query(
+    @Body(
       new ValidationPipe({
         transform: true,
       }),
     )
-    query: GetEscrowDto,
+    dto: GetEscrowDto,
   ) {
-    return this.escrowService.getEscrow(steamid, query);
+    return this.escrowService.getEscrow(steamid, dto);
   }
 
   @Get(ESCROW_PATH)

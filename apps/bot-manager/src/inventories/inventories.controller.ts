@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseBoolPipe,
   ParseIntPipe,
@@ -26,11 +28,8 @@ import {
 } from '@tf2-automatic/bot-manager-data';
 import { ParseSteamIDPipe } from '@tf2-automatic/nestjs-steamid-pipe';
 import SteamID from 'steamid';
-import { EnqueueInventoryDto } from '@tf2-automatic/dto';
-import {
-  InventoriesService,
-  INVENTORY_EXPIRE_TIME,
-} from './inventories.service';
+import { EnqueueInventoryDto, FetchInventoryDto } from '@tf2-automatic/dto';
+import { InventoriesService } from './inventories.service';
 import { ApiParamSteamID, CachedInventoryModel } from '@tf2-automatic/swagger';
 
 @ApiTags('Inventories')
@@ -106,7 +105,8 @@ export class InventoriesController {
     );
   }
 
-  @Get(INVENTORY_FETCH_PATH)
+  @Post(INVENTORY_FETCH_PATH)
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Fetch inventory',
     description: 'Gets the inventory from the cache or waits for it to load.',
@@ -126,45 +126,17 @@ export class InventoriesController {
     description: 'The contextid of the inventory',
     example: 2,
   })
-  @ApiQuery({
-    name: 'useCache',
-    description: 'Get inventory from cache if available. Default is true.',
-    example: true,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'tradableOnly',
-    description: 'Only get tradable items.',
-    example: true,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'ttl',
-    description:
-      'Time to live of the cache in seconds if the inventory is fetched from a bot. Default is ' +
-      INVENTORY_EXPIRE_TIME +
-      '.',
-    example: INVENTORY_EXPIRE_TIME,
-    required: false,
-  })
-  async waitForInventory(
+  fetchInventory(
     @Param('steamid', ParseSteamIDPipe) steamid: SteamID,
     @Param('appid', ParseIntPipe) appid: number,
     @Param('contextid') contextid: string,
-    @Query('useCache', new ParseBoolPipe({ optional: true }))
-    useCache: boolean,
-    @Query('tradableOnly', new ParseBoolPipe({ optional: true }))
-    tradableOnly: boolean | undefined,
-    @Query('ttl', new ParseIntPipe({ optional: true }))
-    ttl: number | undefined,
+    @Body(new ValidationPipe({ transform: true })) body: FetchInventoryDto,
   ): Promise<InventoryResponse> {
     return this.inventoriesService.fetchInventory(
       steamid,
       appid,
       contextid,
-      useCache,
-      tradableOnly,
-      ttl,
+      body,
     );
   }
 

@@ -1,4 +1,7 @@
-import { InventoriesService } from './inventories.service';
+import {
+  InventoriesService,
+  INVENTORY_EXPIRE_TIME,
+} from './inventories.service';
 import { pack } from 'msgpackr';
 import SteamID from 'steamid';
 import { mock } from '@tf2-automatic/testing';
@@ -51,6 +54,32 @@ describe('InventoriesService', () => {
       {} as never,
       { publishEvent: jest.fn() } as never,
       {} as never,
+    );
+  });
+
+  it.each([
+    [undefined, 240000],
+    [{ maxTime: 10000 }, 10000],
+  ])('fetches with retry options %j', async (retry, maxTime) => {
+    const addJob = jest.fn().mockResolvedValue({ id: 'job' });
+    (service as Priv).queueManager = { addJob, waitUntilFinished: jest.fn() };
+    (service as Priv).getInventoryFromCache = jest.fn().mockResolvedValue({});
+
+    await service.fetchInventory(new SteamID(theirs), 440, '2', {
+      useCache: false,
+      tradableOnly: false,
+      retry,
+    });
+
+    const [, , data, options] = addJob.mock.calls[0];
+    expect(data.ttl).toBe(INVENTORY_EXPIRE_TIME);
+    expect(options.retry).toEqual({ maxTime });
+    expect((service as Priv).getInventoryFromCache).toHaveBeenCalledTimes(1);
+    expect((service as Priv).getInventoryFromCache).toHaveBeenCalledWith(
+      expect.anything(),
+      440,
+      '2',
+      false,
     );
   });
 

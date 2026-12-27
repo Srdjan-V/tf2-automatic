@@ -36,7 +36,7 @@ import { firstValueFrom } from 'rxjs';
 import SteamUser from 'steam-user';
 import SteamID from 'steamid';
 import { NestEventsService } from '@tf2-automatic/nestjs-events';
-import { EnqueueInventoryDto } from '@tf2-automatic/dto';
+import { EnqueueInventoryDto, FetchInventoryDto } from '@tf2-automatic/dto';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { LockDuration, Locker } from '@tf2-automatic/locking';
@@ -243,10 +243,10 @@ export class InventoriesService
     steamid: SteamID,
     appid: number,
     contextid: string,
-    useCache = true,
-    tradableOnly = true,
-    ttl = INVENTORY_EXPIRE_TIME,
+    dto: FetchInventoryDto,
   ): Promise<InventoryResponse> {
+    const { useCache = true, tradableOnly, ...jobOptions } = dto;
+
     if (useCache) {
       try {
         const inventory = await this.getInventoryFromCache(
@@ -269,7 +269,8 @@ export class InventoriesService
     // Add the job to the queue. I believe that if it is already in the queue
     // then it will not be replaced
     const job = await this.addJob(steamid, appid, contextid, {
-      ttl,
+      ...jobOptions,
+      ttl: dto.ttl ?? INVENTORY_EXPIRE_TIME,
     });
 
     // Wait for it to finish

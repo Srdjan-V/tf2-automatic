@@ -59,8 +59,9 @@ export class ManagerService {
     );
 
     const response = await firstValueFrom(
-      this.httpService.get<InventoryResponse>(url, {
-        params: { tradableOnly: false, useCache },
+      this.httpService.post<InventoryResponse>(url, {
+        tradableOnly: false,
+        useCache,
       }),
     );
 

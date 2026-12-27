@@ -8,8 +8,10 @@ import {
   Max,
   Min,
   NotEquals,
+  ValidateNested,
 } from 'class-validator';
 import SteamID from 'steamid';
+import { QueueRetryDto } from './misc';
 
 export class GetEscrowDto {
   @ApiProperty({
@@ -56,4 +58,14 @@ export class GetEscrowDto {
   @Max(Number.MAX_SAFE_INTEGER)
   @Type(() => Number)
   ttl?: number;
+
+  @ApiProperty({
+    description: 'The options for the job',
+    type: QueueRetryDto,
+    required: false,
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => QueueRetryDto)
+  retry?: QueueRetryDto;
 }

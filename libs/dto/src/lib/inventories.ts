@@ -1,11 +1,18 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsSteamID } from '@tf2-automatic/is-steamid-validator';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Max, Min, ValidateNested } from 'class-validator';
+import {
+  IsBoolean,
+  IsInt,
+  IsOptional,
+  Max,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import { QueueRetryDto } from './misc';
 import { EnqueueInventory } from '@tf2-automatic/bot-manager-data';
 
-export class EnqueueInventoryDto implements EnqueueInventory {
+class InventoryJobDto implements EnqueueInventory {
   @ApiProperty({
     description: 'The steamid64 of the bot to fetch the inventory with',
     example: '76561198120070906',
@@ -47,7 +54,9 @@ export class EnqueueInventoryDto implements EnqueueInventory {
   @Min(-1)
   @Max(Number.MAX_SAFE_INTEGER)
   ttl?: number;
+}
 
+export class EnqueueInventoryDto extends InventoryJobDto {
   @ApiProperty({
     description:
       'The time to wait before starting to fetch the inventory in seconds.',
@@ -59,4 +68,24 @@ export class EnqueueInventoryDto implements EnqueueInventory {
   @Min(1000)
   @Max(Number.MAX_SAFE_INTEGER)
   delay?: number;
+}
+
+export class FetchInventoryDto extends InventoryJobDto {
+  @ApiProperty({
+    description: 'Get inventory from cache if available. Default is true.',
+    example: true,
+    required: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  useCache?: boolean;
+
+  @ApiProperty({
+    description: 'Only get tradable items. Default is true.',
+    example: true,
+    required: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  tradableOnly?: boolean;
 }
